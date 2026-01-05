@@ -119,8 +119,8 @@ function getNasabahDashboard($db, $userId, $user) {
         WHERE nasabah_id = :user_id5
         AND transaction_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
         AND status = 'completed'
-        GROUP BY DATE_FORMAT(transaction_date, '%Y-%m')
-        ORDER BY transaction_date ASC
+        GROUP BY DATE_FORMAT(transaction_date, '%Y-%m'), DATE_FORMAT(transaction_date, '%b')
+        ORDER BY MIN(transaction_date) ASC
         LIMIT 6
     ";
     $balanceStmt = $db->prepare($balanceHistoryQuery);
@@ -232,8 +232,8 @@ function getAdminDashboard($db, $userId, $user) {
         FROM transactions
         WHERE transaction_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
         AND status = 'completed'
-        GROUP BY DATE_FORMAT(transaction_date, '%Y-%m')
-        ORDER BY transaction_date ASC
+        GROUP BY DATE_FORMAT(transaction_date, '%Y-%m'), DATE_FORMAT(transaction_date, '%b')
+        ORDER BY MIN(transaction_date) ASC
         LIMIT 6
     ";
     $monthlyStmt = $db->prepare($monthlyQuery);
