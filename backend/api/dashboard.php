@@ -45,6 +45,14 @@ if (!$userId) {
 $database = new Database();
 $db = $database->getConnection();
 
+// Check if database connection failed
+if ($db === null) {
+    jsonResponse([
+        'success' => false,
+        'message' => 'Database connection failed. Please try again later.'
+    ], 500);
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {

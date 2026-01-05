@@ -33,7 +33,8 @@ class Database {
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch(PDOException $exception) {
             error_log("Connection error: " . $exception->getMessage());
-            echo "Connection error: " . $exception->getMessage();
+            // Don't echo in production - will corrupt JSON responses
+            // Only return null, let the calling code handle it
         }
         return $this->conn;
     }
