@@ -1,39 +1,34 @@
 <?php
-/**
- * Database Configuration File
- * EcoWaste Bank Management System
- */
-
 class Database {
-    // Database credentials
-    private $host = "localhost";
-    private $db_name = "ecowastebank";
-    private $username = "root";
-    private $password = "";
-    private $charset = "utf8mb4";
-    
+    private $host;
+    private $db_name;
+    private $username;
+    private $password;
     public $conn;
-    
-    /**
-     * Get database connection
-     */
+
+    public function __construct() {
+        // Use environment variables for Railway deployment
+        $this->host = getenv('DB_HOST') ?: 'localhost';
+        $this->db_name = getenv('DB_NAME') ?: 'ecowastebank';
+        $this->username = getenv('DB_USER') ?: 'root';
+        $this->password = getenv('DB_PASSWORD') ?: '';
+    }
+
     public function getConnection() {
         $this->conn = null;
-        
         try {
-            $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=" . $this->charset;
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ];
-            
-            $this->conn = new PDO($dsn, $this->username, $this->password, $options);
+            $port = getenv('DB_PORT') ?: '3306';
+            $this->conn = new PDO(
+                "mysql:host=" . $this->host . ";port=" . $port . ";dbname=" . $this->db_name,
+                $this->username,
+                $this->password
+            );
+            $this->conn->exec("set names utf8");
+            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch(PDOException $exception) {
+            error_log("Connection error: " . $exception->getMessage());
             echo "Connection error: " . $exception->getMessage();
         }
-        
         return $this->conn;
     }
 }
-?>
