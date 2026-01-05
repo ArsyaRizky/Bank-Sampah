@@ -8,12 +8,12 @@ ini_set('log_errors', 1);
 date_default_timezone_set('Asia/Jakarta');
 
 // JWT Configuration
-define('JWT_SECRET_KEY', getenv('JWT_SECRET') ?: 'your-secret-key-change-in-production');
+define('JWT_SECRET_KEY', $_ENV['JWT_SECRET'] ?? getenv('JWT_SECRET') ?: 'your-secret-key-change-in-production');
 define('JWT_ALGORITHM', 'HS256');
 define('JWT_EXPIRATION', 86400); // 24 hours
 
 // Base URL
-define('BASE_URL', getenv('BASE_URL') ?: 'http://localhost/seonggok_sampis/');
+define('BASE_URL', $_ENV['BASE_URL'] ?? getenv('BASE_URL') ?: 'http://localhost/seonggok_sampis/');
 
 // CORS Headers
 header('Access-Control-Allow-Origin: *');
