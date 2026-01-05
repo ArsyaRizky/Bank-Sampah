@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jenis Sampah & Harga - EcoWaste Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-recycle text-green-600 text-3xl"></i>
+                    <span class="text-2xl font-bold text-gray-800">EcoWaste Bank</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-green-600 transition">Beranda</a>
+                    <a href="jenis-sampah.html" class="text-green-600 font-semibold">Jenis Sampah</a>
+                    <a href="#" id="dashboardLink" class="hidden text-gray-600 hover:text-green-600 transition">Dashboard</a>
+                    <a href="profile.html" id="profileLink" class="hidden text-gray-600 hover:text-green-600 transition">Profil</a>
+                    <button id="loginBtn" onclick="window.location.href='login.html'" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button id="logoutBtn" onclick="logout()" class="hidden bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="bg-gradient-to-r from-green-500 to-blue-500 py-16">
+        <div class="container mx-auto px-4">
+            <div class="text-center text-white" data-aos="fade-up">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Jenis Sampah & Harga</h1>
+                <p class="text-xl text-green-100 mb-6">Lihat daftar lengkap jenis sampah yang kami terima dan harga terbaru</p>
+                <div class="flex justify-center items-center space-x-2 text-green-100">
+                    <i class="fas fa-clock"></i>
+                    <span>Update terakhir: <span id="lastUpdate">Loading...</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-12">
+        <!-- Filter and Search Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8" data-aos="fade-up">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div class="flex-1 w-full md:w-auto">
+                    <div class="relative">
+                        <input type="text" id="searchInput" onkeyup="filterWasteTypes()" 
+                               class="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" 
+                               placeholder="Cari jenis sampah...">
+                        <i class="fas fa-search absolute left-4 top-4 text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <button onclick="filterByCategory('all')" class="category-btn active flex-1 md:flex-none px-6 py-3 rounded-lg bg-green-600 text-white hover:bg-green-700 transition">
+                        Semua
+                    </button>
+                    <button onclick="filterByCategory('Plastik')" class="category-btn flex-1 md:flex-none px-6 py-3 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+                        Plastik
+                    </button>
+                    <button onclick="filterByCategory('Kertas')" class="category-btn flex-1 md:flex-none px-6 py-3 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+                        Kertas
+                    </button>
+                    <button onclick="filterByCategory('Logam')" class="category-btn flex-1 md:flex-none px-6 py-3 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+                        Logam
+                    </button>
+                    <button onclick="filterByCategory('Kaca')" class="category-btn flex-1 md:flex-none px-6 py-3 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">
+                        Kaca
+                    </button>
+                </div>
+                <button id="addWasteTypeBtn" onclick="openAddModal()" class="hidden bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-plus mr-2"></i>Tambah Jenis
+                </button>
+            </div>
+        </div>
+
+        <!-- Waste Types Grid -->
+        <div id="wasteTypesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Loading state -->
+            <div class="col-span-full text-center py-16">
+                <i class="fas fa-spinner fa-spin text-5xl text-green-600 mb-4"></i>
+                <p class="text-gray-600 text-lg">Memuat data...</p>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="bg-blue-50 rounded-xl p-8 mb-8" data-aos="fade-up">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-info-circle text-blue-600 mr-2"></i>Informasi Penting
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-2">Syarat Penerimaan Sampah:</h4>
+                    <ul class="space-y-2 text-gray-600">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-600 mr-2 mt-1"></i>
+                            <span>Sampah harus dalam kondisi bersih dan kering</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-600 mr-2 mt-1"></i>
+                            <span>Sampah sudah dipilah berdasarkan jenisnya</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-600 mr-2 mt-1"></i>
+                            <span>Minimal setoran 1 kg per jenis sampah</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-600 mr-2 mt-1"></i>
+                            <span>Membawa kartu nasabah atau nomor rekening</span>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-2">Catatan:</h4>
+                    <ul class="space-y-2 text-gray-600">
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
+                            <span>Harga dapat berubah sewaktu-waktu</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
+                            <span>Harga yang berlaku adalah saat transaksi</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-600 mr-2 mt-1"></i>
+                            <span>Petugas berhak menolak sampah yang tidak memenuhi syarat</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-purple-600 mr-2 mt-1"></i>
+                            <span>Dapatkan poin reward setiap transaksi!</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="bg-gradient-to-r from-green-500 to-blue-500 rounded-xl p-8 text-center text-white" data-aos="fade-up">
+            <h3 class="text-3xl font-bold mb-4">Mulai Menabung Sampah Sekarang!</h3>
+            <p class="text-xl text-green-100 mb-6">Ubah sampah Anda menjadi uang dan bantu lingkungan</p>
+            <div class="flex justify-center gap-4">
+                <a href="register.html" class="bg-white text-green-600 px-8 py-3 rounded-lg font-semibold hover:bg-green-50 transition">
+                    <i class="fas fa-user-plus mr-2"></i>Daftar Sekarang
+                </a>
+                <a href="index.html" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-green-600 transition">
+                    <i class="fas fa-home mr-2"></i>Kembali ke Beranda
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal (Admin/Petugas only) -->
+    <div id="wasteTypeModal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6" id="modalTitle">Tambah Jenis Sampah</h3>
+            <form id="wasteTypeForm" onsubmit="submitWasteType(event)">
+                <input type="hidden" id="wasteTypeId">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Nama Jenis Sampah</label>
+                    <input type="text" id="wasteName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Kategori</label>
+                    <select id="wasteCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        <option value="Plastik">Plastik</option>
+                        <option value="Kertas">Kertas</option>
+                        <option value="Logam">Logam</option>
+                        <option value="Kaca">Kaca</option>
+                        <option value="Elektronik">Elektronik</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Harga per kg (Rp)</label>
+                    <input type="number" id="wastePrice" step="100" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Deskripsi (Opsional)</label>
+                    <textarea id="wasteDescription" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-save mr-2"></i>Simpan
+                    </button>
+                    <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-recycle text-green-500 text-3xl"></i>
+                        <span class="text-xl font-bold">EcoWaste Bank</span>
+                    </div>
+                    <p class="text-gray-400">Bersama menjaga lingkungan untuk masa depan yang lebih baik.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Link Cepat</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-green-500 transition">Beranda</a></li>
+                        <li><a href="jenis-sampah.html" class="text-gray-400 hover:text-green-500 transition">Jenis Sampah</a></li>
+                        <li><a href="register.html" class="text-gray-400 hover:text-green-500 transition">Daftar</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Kontak</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-phone mr-2"></i>+62 123 4567 890</li>
+                        <li><i class="fas fa-envelope mr-2"></i>info@ecowastebank.com</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i>Jakarta, Indonesia</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Ikuti Kami</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-green-500 transition text-2xl"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-green-500 transition text-2xl"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-green-500 transition text-2xl"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 EcoWaste Bank. Semua hak cipta dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        AOS.init();
+
+        let allWasteTypes = [];
+        let currentCategory = 'all';
+        let isAuthenticated = false;
+        let userRole = null;
+
+        // Check authentication status
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('role');
+            
+            if (token && role) {
+                isAuthenticated = true;
+                userRole = role;
+                
+                // Show authenticated menu
+                document.getElementById('loginBtn').classList.add('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden');
+                document.getElementById('dashboardLink').classList.remove('hidden');
+                document.getElementById('profileLink').classList.remove('hidden');
+                
+                // Set dashboard link
+                document.getElementById('dashboardLink').href = `dashboard-${role}.html`;
+                
+                // Show add button for admin/petugas
+                if (role === 'admin' || role === 'petugas') {
+                    document.getElementById('addWasteTypeBtn').classList.remove('hidden');
+                }
+            }
+        }
+
+        // Load waste types
+        async function loadWasteTypes() {
+            try {
+                const response = await fetch('backend/api/waste-types.php', {
+                    headers: isAuthenticated ? {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    } : {}
+                });
+
+                if (!response.ok) throw new Error('Failed to load waste types');
+
+                const data = await response.json();
+                if (data.success) {
+                    allWasteTypes = data.data;
+                    displayWasteTypes(allWasteTypes);
+                    updateLastUpdate();
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('wasteTypesGrid').innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <i class="fas fa-exclamation-circle text-5xl text-red-500 mb-4"></i>
+                        <p class="text-gray-600 text-lg">Gagal memuat data jenis sampah</p>
+                        <button onclick="loadWasteTypes()" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+                            <i class="fas fa-redo mr-2"></i>Coba Lagi
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function displayWasteTypes(wasteTypes) {
+            const grid = document.getElementById('wasteTypesGrid');
+            
+            if (!wasteTypes || wasteTypes.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16">
+                        <i class="fas fa-inbox text-5xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 text-lg">Belum ada data jenis sampah</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryColors = {
+                'Plastik': 'from-blue-500 to-blue-600',
+                'Kertas': 'from-green-500 to-green-600',
+                'Logam': 'from-orange-500 to-orange-600',
+                'Kaca': 'from-purple-500 to-purple-600',
+                'Elektronik': 'from-red-500 to-red-600',
+                'Lainnya': 'from-gray-500 to-gray-600'
+            };
+
+            const categoryIcons = {
+                'Plastik': 'fa-bottle-water',
+                'Kertas': 'fa-newspaper',
+                'Logam': 'fa-shield-halved',
+                'Kaca': 'fa-wine-glass',
+                'Elektronik': 'fa-microchip',
+                'Lainnya': 'fa-box'
+            };
+
+            grid.innerHTML = wasteTypes.map(waste => `
+                <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" data-aos="fade-up">
+                    <div class="bg-gradient-to-r ${categoryColors[waste.category] || categoryColors['Lainnya']} p-6 text-white">
+                        <div class="flex items-center justify-between mb-2">
+                            <i class="fas ${categoryIcons[waste.category] || categoryIcons['Lainnya']} text-4xl"></i>
+                            <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm font-semibold">
+                                ${waste.category}
+                            </span>
+                        </div>
+                        <h3 class="text-2xl font-bold">${waste.name}</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="mb-4">
+                            <p class="text-gray-500 text-sm mb-1">Harga per ${waste.unit || 'kg'}</p>
+                            <p class="text-3xl font-bold text-green-600">Rp ${formatCurrency(waste.price)}</p>
+                        </div>
+                        ${waste.description ? `
+                            <p class="text-gray-600 text-sm mb-4">${waste.description}</p>
+                        ` : ''}
+                        <div class="flex items-center justify-between text-sm text-gray-500">
+                            <span><i class="fas fa-weight mr-1"></i>Per ${waste.unit || 'kg'}</span>
+                            ${(userRole === 'admin' || userRole === 'petugas') ? `
+                                <div class="flex gap-2">
+                                    <button onclick="editWasteType(${waste.id})" class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteWasteType(${waste.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterWasteTypes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allWasteTypes.filter(waste => {
+                const matchesSearch = waste.name.toLowerCase().includes(searchTerm) || 
+                                     waste.category.toLowerCase().includes(searchTerm);
+                const matchesCategory = currentCategory === 'all' || waste.category === currentCategory;
+                return matchesSearch && matchesCategory;
+            });
+            displayWasteTypes(filtered);
+        }
+
+        function filterByCategory(category) {
+            currentCategory = category;
+            
+            // Update button styles
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-green-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-green-600', 'text-white');
+            
+            filterWasteTypes();
+        }
+
+        function openAddModal() {
+            if (!isAuthenticated) {
+                alert('Silakan login terlebih dahulu');
+                return;
+            }
+            
+            document.getElementById('modalTitle').textContent = 'Tambah Jenis Sampah';
+            document.getElementById('wasteTypeForm').reset();
+            document.getElementById('wasteTypeId').value = '';
+            document.getElementById('wasteTypeModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('wasteTypeModal').classList.add('hidden');
+        }
+
+        async function submitWasteType(event) {
+            event.preventDefault();
+            
+            const id = document.getElementById('wasteTypeId').value;
+            const wasteData = {
+                name: document.getElementById('wasteName').value,
+                category: document.getElementById('wasteCategory').value,
+                price: parseFloat(document.getElementById('wastePrice').value),
+                description: document.getElementById('wasteDescription').value
+            };
+
+            try {
+                const url = id ? `backend/api/waste-types.php?id=${id}` : 'backend/api/waste-types.php';
+                const method = id ? 'PUT' : 'POST';
+                
+                if (id) {
+                    wasteData.id = parseInt(id);
+                }
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify(wasteData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', id ? 'Jenis sampah berhasil diperbarui!' : 'Jenis sampah berhasil ditambahkan!');
+                    closeModal();
+                    loadWasteTypes();
+                } else {
+                    showAlert('error', data.message || 'Gagal menyimpan data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat menyimpan data');
+            }
+        }
+
+        async function editWasteType(id) {
+            const waste = allWasteTypes.find(w => w.id === id);
+            if (!waste) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Jenis Sampah';
+            document.getElementById('wasteTypeId').value = waste.id;
+            document.getElementById('wasteName').value = waste.name;
+            document.getElementById('wasteCategory').value = waste.category;
+            document.getElementById('wastePrice').value = waste.price;
+            document.getElementById('wasteDescription').value = waste.description || '';
+            document.getElementById('wasteTypeModal').classList.remove('hidden');
+        }
+
+        async function deleteWasteType(id) {
+            if (!confirm('Yakin ingin menghapus jenis sampah ini?')) return;
+
+            try {
+                const response = await fetch(`backend/api/waste-types.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Jenis sampah berhasil dihapus!');
+                    loadWasteTypes();
+                } else {
+                    showAlert('error', data.message || 'Gagal menghapus data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat menghapus data');
+            }
+        }
+
+        function updateLastUpdate() {
+            const now = new Date();
+            const formatted = new Intl.DateTimeFormat('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(now);
+            document.getElementById('lastUpdate').textContent = formatted;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount || 0);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadWasteTypes();
+        });
+    </script>
+</body>
+</html>

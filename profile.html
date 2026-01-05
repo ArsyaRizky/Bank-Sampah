@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - EcoWaste Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-recycle text-green-600 text-3xl"></i>
+                    <span class="text-2xl font-bold text-gray-800">EcoWaste Bank</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-green-600 transition">Beranda</a>
+                    <a href="#" id="dashboardLink" class="text-gray-600 hover:text-green-600 transition">Dashboard</a>
+                    <a href="profile.html" class="text-green-600 font-semibold">Profil</a>
+                    <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl p-8 text-white mb-8 shadow-lg">
+                <h1 class="text-3xl font-bold mb-2">Profil Saya</h1>
+                <p class="text-green-100">Kelola informasi akun Anda</p>
+            </div>
+
+            <!-- Profile Info Card -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="p-8">
+                    <div class="flex items-center space-x-6 mb-8">
+                        <div class="relative">
+                            <div class="w-24 h-24 bg-gradient-to-br from-green-400 to-blue-500 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                                <span id="userInitial">U</span>
+                            </div>
+                            <button class="absolute bottom-0 right-0 bg-blue-500 text-white w-8 h-8 rounded-full hover:bg-blue-600 transition">
+                                <i class="fas fa-camera text-xs"></i>
+                            </button>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800" id="profileName">Loading...</h2>
+                            <p class="text-gray-600" id="profileRole">-</p>
+                            <p class="text-sm text-gray-500 mt-1">Bergabung sejak <span id="joinDate">-</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <form id="profileForm" onsubmit="updateProfile(event)">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Informasi Pribadi</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Nama Lengkap</label>
+                                <input type="text" id="name" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Nomor Telepon</label>
+                                <input type="tel" id="phone" name="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Nomor Rekening</label>
+                                <input type="text" id="accountNumber" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100" readonly>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-semibold mb-2">Alamat</label>
+                            <textarea id="address" name="address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                        </div>
+
+                        <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition font-semibold">
+                            <i class="fas fa-save mr-2"></i>Simpan Perubahan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Change Password Card -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-lock text-gray-600 mr-2"></i>Ubah Password
+                    </h3>
+                    <form id="passwordForm" onsubmit="changePassword(event)">
+                        <div class="grid grid-cols-1 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Password Lama</label>
+                                <input type="password" name="old_password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Password Baru</label>
+                                <input type="password" name="new_password" id="new_password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required minlength="6">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-semibold mb-2">Konfirmasi Password Baru</label>
+                                <input type="password" name="confirm_password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required minlength="6">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                            <i class="fas fa-key mr-2"></i>Ubah Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Statistics (Only for Nasabah) -->
+            <div id="accountStats" class="hidden bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-chart-line text-green-600 mr-2"></i>Statistik Akun
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center p-4 bg-green-50 rounded-lg">
+                            <i class="fas fa-wallet text-green-600 text-3xl mb-2"></i>
+                            <p class="text-sm text-gray-600 mb-1">Total Saldo</p>
+                            <p class="text-2xl font-bold text-green-600">Rp <span id="statsBalance">0</span></p>
+                        </div>
+                        <div class="text-center p-4 bg-blue-50 rounded-lg">
+                            <i class="fas fa-recycle text-blue-600 text-3xl mb-2"></i>
+                            <p class="text-sm text-gray-600 mb-1">Total Sampah</p>
+                            <p class="text-2xl font-bold text-blue-600"><span id="statsWaste">0</span> kg</p>
+                        </div>
+                        <div class="text-center p-4 bg-purple-50 rounded-lg">
+                            <i class="fas fa-exchange-alt text-purple-600 text-3xl mb-2"></i>
+                            <p class="text-sm text-gray-600 mb-1">Total Transaksi</p>
+                            <p class="text-2xl font-bold text-purple-600"><span id="statsTransactions">0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2026 EcoWaste Bank. Semua hak cipta dilindungi.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+        let currentUser = null;
+
+        // Check authentication
+        if (!isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Set dashboard link based on role
+        const role = getUserRole();
+        const dashboardLink = document.getElementById('dashboardLink');
+        dashboardLink.href = `dashboard-${role}.html`;
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const response = await fetch('backend/api/users.php?profile=true', {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to load profile');
+
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.data;
+                    displayProfile(currentUser);
+                } else {
+                    showAlert('error', 'Gagal memuat profil');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat memuat profil');
+            }
+        }
+
+        function displayProfile(user) {
+            // Display header info
+            document.getElementById('userInitial').textContent = user.name.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = user.name;
+            document.getElementById('profileRole').textContent = getRoleText(user.role);
+            document.getElementById('joinDate').textContent = formatDate(user.created_at);
+
+            // Fill form
+            document.getElementById('name').value = user.name || '';
+            document.getElementById('email').value = user.email || '';
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('accountNumber').value = user.account_number || '-';
+            document.getElementById('address').value = user.address || '';
+
+            // Show stats for nasabah
+            if (user.role === 'nasabah') {
+                document.getElementById('accountStats').classList.remove('hidden');
+                document.getElementById('statsBalance').textContent = formatCurrency(user.balance || 0);
+                document.getElementById('statsWaste').textContent = formatNumber(user.total_waste || 0);
+                document.getElementById('statsTransactions').textContent = user.total_transactions || 0;
+            }
+        }
+
+        function getRoleText(role) {
+            const roles = {
+                'nasabah': 'Nasabah',
+                'petugas': 'Petugas',
+                'admin': 'Administrator'
+            };
+            return roles[role] || role;
+        }
+
+        async function updateProfile(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const profileData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                address: formData.get('address')
+            };
+
+            try {
+                const response = await fetch('backend/api/users.php', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Profil berhasil diperbarui!');
+                    loadProfile();
+                } else {
+                    showAlert('error', data.message || 'Gagal memperbarui profil');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat memperbarui profil');
+            }
+        }
+
+        async function changePassword(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const newPassword = formData.get('new_password');
+            const confirmPassword = formData.get('confirm_password');
+
+            if (newPassword !== confirmPassword) {
+                showAlert('error', 'Password baru dan konfirmasi password tidak cocok');
+                return;
+            }
+
+            const passwordData = {
+                old_password: formData.get('old_password'),
+                new_password: newPassword
+            };
+
+            try {
+                const response = await fetch('backend/api/users.php?action=change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify(passwordData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Password berhasil diubah!');
+                    event.target.reset();
+                } else {
+                    showAlert('error', data.message || 'Gagal mengubah password');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat mengubah password');
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount || 0);
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num || 0);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(date);
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

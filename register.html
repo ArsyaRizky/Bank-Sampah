@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi - EcoWaste Bank</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        secondary: '#3B82F6',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-blue-50 min-h-screen flex items-center justify-center p-4">
+    
+    <div class="container max-w-2xl">
+        <!-- Logo and Back Button -->
+        <div class="text-center mb-8">
+            <a href="index.html" class="inline-flex items-center text-gray-600 hover:text-primary mb-4">
+                <i class="fas fa-arrow-left mr-2"></i> Kembali ke Beranda
+            </a>
+            <div class="flex items-center justify-center space-x-2 mb-2">
+                <i class="fas fa-recycle text-4xl text-primary"></i>
+                <h1 class="text-3xl font-bold text-gray-800">EcoWaste Bank</h1>
+            </div>
+            <p class="text-gray-600">Daftar sebagai nasabah baru</p>
+        </div>
+        
+        <!-- Register Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Daftar Nasabah Baru</h2>
+            
+            <!-- Progress Steps -->
+            <div class="flex justify-between mb-8">
+                <div class="flex flex-col items-center flex-1">
+                    <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold mb-2">1</div>
+                    <span class="text-xs text-gray-600 text-center">Data Akun</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-300 self-center mt-[-30px]"></div>
+                <div class="flex flex-col items-center flex-1">
+                    <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold mb-2">2</div>
+                    <span class="text-xs text-gray-600 text-center">Data Pribadi</span>
+                </div>
+                <div class="flex-1 h-1 bg-gray-300 self-center mt-[-30px]"></div>
+                <div class="flex flex-col items-center flex-1">
+                    <div class="w-10 h-10 bg-gray-300 text-gray-600 rounded-full flex items-center justify-center font-bold mb-2">3</div>
+                    <span class="text-xs text-gray-600 text-center">Konfirmasi</span>
+                </div>
+            </div>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Username -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user text-primary mr-2"></i>Username *
+                        </label>
+                        <input type="text" name="username" class="form-input" placeholder="Pilih username unik" required minlength="4">
+                        <small class="text-gray-500 text-xs">Minimal 4 karakter</small>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-envelope text-primary mr-2"></i>Email *
+                        </label>
+                        <input type="email" name="email" class="form-input" placeholder="email@example.com" required>
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-lock text-primary mr-2"></i>Password *
+                        </label>
+                        <div class="relative">
+                            <input type="password" name="password" id="password" class="form-input pr-12" placeholder="Min. 6 karakter" required minlength="6">
+                            <button type="button" onclick="togglePassword('password')" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-primary">
+                                <i class="fas fa-eye" id="toggleIcon1"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-lock text-primary mr-2"></i>Konfirmasi Password *
+                        </label>
+                        <div class="relative">
+                            <input type="password" name="confirm_password" id="confirm_password" class="form-input pr-12" placeholder="Ulangi password" required>
+                            <button type="button" onclick="togglePassword('confirm_password')" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-primary">
+                                <i class="fas fa-eye" id="toggleIcon2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Full Name -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-id-card text-primary mr-2"></i>Nama Lengkap *
+                        </label>
+                        <input type="text" name="full_name" class="form-input" placeholder="Nama sesuai KTP" required>
+                    </div>
+                    
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-phone text-primary mr-2"></i>Nomor Telepon *
+                        </label>
+                        <input type="tel" name="phone" class="form-input" placeholder="08xxxxxxxxxx" required pattern="[0-9]{10,13}">
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-map-marker-alt text-primary mr-2"></i>Alamat Lengkap *
+                    </label>
+                    <textarea name="address" class="form-input" rows="3" placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota" required></textarea>
+                </div>
+                
+                <!-- Terms & Conditions -->
+                <div class="form-group">
+                    <label class="flex items-start">
+                        <input type="checkbox" name="terms" class="form-checkbox mt-1 mr-3" required>
+                        <span class="text-sm text-gray-600">
+                            Saya setuju dengan <a href="#" class="text-primary hover:underline">Syarat & Ketentuan</a> 
+                            dan <a href="#" class="text-primary hover:underline">Kebijakan Privasi</a> EcoWaste Bank
+                        </span>
+                    </label>
+                </div>
+                
+                <!-- Newsletter -->
+                <div class="form-group">
+                    <label class="flex items-center">
+                        <input type="checkbox" name="newsletter" class="form-checkbox mr-3">
+                        <span class="text-sm text-gray-600">
+                            Saya ingin menerima informasi dan promosi dari EcoWaste Bank
+                        </span>
+                    </label>
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-full font-semibold hover:bg-green-700 transition transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-user-plus mr-2"></i> Daftar Sekarang
+                </button>
+            </form>
+            
+            <!-- Divider -->
+            <div class="flex items-center my-6">
+                <div class="flex-1 border-t border-gray-300"></div>
+                <span class="px-4 text-gray-500 text-sm">atau</span>
+                <div class="flex-1 border-t border-gray-300"></div>
+            </div>
+            
+            <!-- Login Link -->
+            <div class="text-center">
+                <p class="text-gray-600">Sudah punya akun? 
+                    <a href="login.html" class="text-primary font-semibold hover:underline">Login di sini</a>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Benefits -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <i class="fas fa-gift text-3xl text-primary mb-2"></i>
+                <h4 class="font-semibold text-gray-800 mb-1">Bonus Pendaftaran</h4>
+                <p class="text-xs text-gray-600">Dapatkan poin welcome bonus</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <i class="fas fa-coins text-3xl text-accent mb-2"></i>
+                <h4 class="font-semibold text-gray-800 mb-1">Harga Kompetitif</h4>
+                <p class="text-xs text-gray-600">Harga sampah terbaik di kota</p>
+            </div>
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <i class="fas fa-truck text-3xl text-secondary mb-2"></i>
+                <h4 class="font-semibold text-gray-800 mb-1">Penjemputan Gratis</h4>
+                <p class="text-xs text-gray-600">Layanan antar jemput sampah</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="assets/js/main.js"></script>
+    <script>
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = inputId === 'password' ? 
+                document.getElementById('toggleIcon1') : 
+                document.getElementById('toggleIcon2');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoWaste Bank - Ubah Sampahmu Jadi Rupiah. Bank sampah digital untuk masa depan yang lebih hijau.">
+    <title>EcoWaste Bank - Ubah Sampahmu Jadi Rupiah</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10B981',
+                        secondary: '#3B82F6',
+                        accent: '#F59E0B',
+                        earth: '#92400E',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans bg-gradient-to-b from-green-50 to-blue-50">
+    
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-recycle text-3xl text-primary"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">EcoWaste Bank</h1>
+                        <p class="text-xs text-gray-500">Ubah Sampahmu Jadi Rupiah</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#home" class="text-gray-700 hover:text-primary transition">Beranda</a>
+                    <a href="#features" class="text-gray-700 hover:text-primary transition">Fitur</a>
+                    <a href="#statistics" class="text-gray-700 hover:text-primary transition">Statistik</a>
+                    <a href="#about" class="text-gray-700 hover:text-primary transition">Tentang</a>
+                    <a href="login.html" class="text-primary hover:text-green-700 font-semibold transition">Login</a>
+                    <a href="register.html" class="bg-primary text-white px-6 py-2 rounded-full hover:bg-green-700 transition">Daftar</a>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden text-gray-700" id="mobileMenuBtn">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div class="hidden md:hidden mt-4 pb-4" id="mobileMenu">
+                <a href="#home" class="block py-2 text-gray-700 hover:text-primary">Beranda</a>
+                <a href="#features" class="block py-2 text-gray-700 hover:text-primary">Fitur</a>
+                <a href="#statistics" class="block py-2 text-gray-700 hover:text-primary">Statistik</a>
+                <a href="#about" class="block py-2 text-gray-700 hover:text-primary">Tentang</a>
+                <a href="login.html" class="block py-2 text-primary font-semibold">Login</a>
+                <a href="register.html" class="block py-2 bg-primary text-white px-4 rounded-lg text-center mt-2">Daftar</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section id="home" class="pt-24 pb-16 px-4 min-h-screen flex items-center">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="text-center md:text-left" data-aos="fade-right">
+                    <h1 class="text-4xl md:text-6xl font-bold text-gray-800 mb-6 leading-tight">
+                        Ubah <span class="text-primary">Sampahmu</span><br>
+                        Jadi <span class="text-accent">Rupiah</span>
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-8">
+                        Bergabunglah dengan revolusi hijau! Dapatkan nilai ekonomis dari sampah yang Anda pilah. 
+                        Lingkungan bersih, kantong terisi.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <a href="register.html" class="bg-primary text-white px-8 py-4 rounded-full font-semibold hover:bg-green-700 transition transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-user-plus mr-2"></i> Daftar Sekarang
+                        </a>
+                        <a href="#about" class="bg-white text-primary px-8 py-4 rounded-full font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-lg border-2 border-primary">
+                            <i class="fas fa-info-circle mr-2"></i> Pelajari Lebih Lanjut
+                        </a>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-3 gap-4 mt-12">
+                        <div class="text-center p-4 bg-white rounded-lg shadow">
+                            <div class="text-3xl font-bold text-primary counter" data-target="1234">0</div>
+                            <div class="text-sm text-gray-600">Nasabah</div>
+                        </div>
+                        <div class="text-center p-4 bg-white rounded-lg shadow">
+                            <div class="text-3xl font-bold text-accent counter" data-target="5678">0</div>
+                            <div class="text-sm text-gray-600">Kg Sampah</div>
+                        </div>
+                        <div class="text-center p-4 bg-white rounded-lg shadow">
+                            <div class="text-3xl font-bold text-secondary counter" data-target="89">0</div>
+                            <div class="text-sm text-gray-600">Juta Rupiah</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Illustration -->
+                <div class="relative" data-aos="fade-left">
+                    <div class="relative z-10">
+                        <img src="https://illustrations.popsy.co/green/woman-holding-plant.svg" alt="Eco Illustration" class="w-full max-w-md mx-auto animate-float">
+                    </div>
+                    <!-- Floating Elements -->
+                    <div class="absolute top-10 right-0 bg-green-100 p-4 rounded-lg shadow-lg animate-float-delayed">
+                        <i class="fas fa-leaf text-3xl text-primary"></i>
+                    </div>
+                    <div class="absolute bottom-20 left-0 bg-blue-100 p-4 rounded-lg shadow-lg animate-float">
+                        <i class="fas fa-recycle text-3xl text-secondary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Fitur Unggulan</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Sistem digital lengkap untuk mengelola sampah Anda dengan mudah dan transparan
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up">
+                    <div class="bg-primary text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-mobile-alt text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Dashboard Interaktif</h3>
+                    <p class="text-gray-600">
+                        Pantau saldo, riwayat transaksi, dan perkembangan tabungan sampah Anda secara real-time dengan visualisasi menarik.
+                    </p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-secondary text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-qrcode text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">QR Code Nasabah</h3>
+                    <p class="text-gray-600">
+                        Setiap nasabah mendapat QR code unik untuk mempermudah identifikasi dan transaksi setoran sampah.
+                    </p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
+                    <div class="bg-accent text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-chart-line text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Grafik & Laporan</h3>
+                    <p class="text-gray-600">
+                        Lihat statistik dan laporan lengkap dengan grafik interaktif untuk memantau kontribusi Anda terhadap lingkungan.
+                    </p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up">
+                    <div class="bg-purple-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-wallet text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Penarikan Fleksibel</h3>
+                    <p class="text-gray-600">
+                        Tarik saldo kapan saja via tunai, e-wallet (GoPay, OVO, DANA), atau tukar dengan barang kebutuhan.
+                    </p>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-red-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-award text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Sistem Reward</h3>
+                    <p class="text-gray-600">
+                        Kumpulkan poin dari setiap setoran dan naik level (Bronze, Silver, Gold, Platinum) dengan berbagai keuntungan.
+                    </p>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="bg-gradient-to-br from-teal-50 to-teal-100 p-8 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
+                    <div class="bg-teal-600 text-white w-16 h-16 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-graduation-cap text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Edukasi Lingkungan</h3>
+                    <p class="text-gray-600">
+                        Akses artikel, tips, dan infografis edukatif tentang pengelolaan sampah dan pelestarian lingkungan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Statistics Section -->
+    <section id="statistics" class="py-20 bg-gradient-to-br from-primary to-green-700 text-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold mb-4">Dampak Kami</h2>
+                <p class="text-green-100 max-w-2xl mx-auto">
+                    Bersama-sama kita telah membuat perubahan nyata untuk lingkungan yang lebih bersih
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center" data-aos="zoom-in">
+                    <div class="text-6xl font-bold mb-2 counter" data-target="1234">0</div>
+                    <div class="text-green-100 text-lg">Total Nasabah Aktif</div>
+                </div>
+                <div class="text-center" data-aos="zoom-in" data-aos-delay="100">
+                    <div class="text-6xl font-bold mb-2"><span class="counter" data-target="5678">0</span> Kg</div>
+                    <div class="text-green-100 text-lg">Sampah Terkumpul</div>
+                </div>
+                <div class="text-center" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="text-6xl font-bold mb-2">Rp <span class="counter" data-target="89">0</span>Jt</div>
+                    <div class="text-green-100 text-lg">Total Saldo Dibayarkan</div>
+                </div>
+                <div class="text-center" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="text-6xl font-bold mb-2"><span class="counter" data-target="42">0</span> Ton</div>
+                    <div class="text-green-100 text-lg">CO₂ Reduced</div>
+                </div>
+            </div>
+            
+            <!-- Chart Container -->
+            <div class="mt-16 bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-8" data-aos="fade-up">
+                <h3 class="text-2xl font-bold text-center mb-8">Tren Pengumpulan Sampah (6 Bulan Terakhir)</h3>
+                <canvas id="wasteChart" class="max-h-80"></canvas>
+            </div>
+        </div>
+    </section>
+    
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Cara Kerja</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Ikuti 4 langkah mudah untuk mulai menabung sampah
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Step 1 -->
+                <div class="text-center" data-aos="fade-up">
+                    <div class="bg-primary text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-lg">1</div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <i class="fas fa-user-plus text-4xl text-primary mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Daftar</h3>
+                        <p class="text-gray-600">Buat akun dan dapatkan nomor nasabah serta QR code unik</p>
+                    </div>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="bg-secondary text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-lg">2</div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <i class="fas fa-trash-alt text-4xl text-secondary mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Pilah Sampah</h3>
+                        <p class="text-gray-600">Pisahkan sampah berdasarkan kategori: plastik, kertas, logam, dll</p>
+                    </div>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="bg-accent text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-lg">3</div>
+                    <div class="bg-yellow-50 p-6 rounded-lg">
+                        <i class="fas fa-truck text-4xl text-accent mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Setor Sampah</h3>
+                        <p class="text-gray-600">Bawa sampah ke bank atau jadwalkan penjemputan</p>
+                    </div>
+                </div>
+                
+                <!-- Step 4 -->
+                <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="bg-green-600 text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6 shadow-lg">4</div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <i class="fas fa-money-bill-wave text-4xl text-green-600 mb-4"></i>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Dapatkan Uang</h3>
+                        <p class="text-gray-600">Saldo masuk otomatis, tarik kapan saja sesuai kebutuhan</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Waste Types -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">Jenis Sampah yang Diterima</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Berbagai jenis sampah yang dapat Anda setorkan dengan harga kompetitif
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-5 gap-6">
+                <!-- Plastic -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition text-center" data-aos="flip-left">
+                    <i class="fas fa-bottle-water text-5xl text-blue-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Plastik</h3>
+                    <p class="text-gray-600 text-sm mb-2">Botol, kantong, kemasan</p>
+                    <p class="text-primary font-bold">Rp 1.500 - 3.000/kg</p>
+                </div>
+                
+                <!-- Paper -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition text-center" data-aos="flip-left" data-aos-delay="100">
+                    <i class="fas fa-newspaper text-5xl text-green-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Kertas</h3>
+                    <p class="text-gray-600 text-sm mb-2">Koran, kardus, HVS</p>
+                    <p class="text-primary font-bold">Rp 2.000 - 3.000/kg</p>
+                </div>
+                
+                <!-- Metal -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition text-center" data-aos="flip-left" data-aos-delay="200">
+                    <i class="fas fa-box text-5xl text-orange-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Logam</h3>
+                    <p class="text-gray-600 text-sm mb-2">Kaleng, besi, aluminium</p>
+                    <p class="text-primary font-bold">Rp 3.500 - 5.000/kg</p>
+                </div>
+                
+                <!-- Glass -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition text-center" data-aos="flip-left" data-aos-delay="300">
+                    <i class="fas fa-wine-bottle text-5xl text-cyan-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Kaca</h3>
+                    <p class="text-gray-600 text-sm mb-2">Botol kaca bening</p>
+                    <p class="text-primary font-bold">Rp 1.000/kg</p>
+                </div>
+                
+                <!-- Electronic -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition text-center" data-aos="flip-left" data-aos-delay="400">
+                    <i class="fas fa-battery-full text-5xl text-purple-500 mb-4"></i>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Elektronik</h3>
+                    <p class="text-gray-600 text-sm mb-2">Baterai, komponen</p>
+                    <p class="text-primary font-bold">Rp 500/pcs</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-20 bg-gradient-to-r from-primary to-green-600 text-white">
+        <div class="container mx-auto px-4 text-center" data-aos="zoom-in">
+            <h2 class="text-4xl font-bold mb-6">Siap Mulai Menabung Sampah?</h2>
+            <p class="text-xl text-green-100 mb-8 max-w-2xl mx-auto">
+                Bergabunglah dengan ribuan nasabah lainnya dan rasakan manfaat ganda: lingkungan bersih dan kantong terisi!
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="register.html" class="bg-white text-primary px-8 py-4 rounded-full font-bold text-lg hover:bg-gray-100 transition transform hover:scale-105 shadow-xl">
+                    <i class="fas fa-rocket mr-2"></i> Daftar Gratis Sekarang
+                </a>
+                <a href="kontak.html" class="bg-transparent border-2 border-white text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-white hover:text-primary transition transform hover:scale-105">
+                    <i class="fas fa-phone mr-2"></i> Hubungi Kami
+                </a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <!-- About -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-recycle text-3xl text-primary"></i>
+                        <h3 class="text-xl font-bold">EcoWaste Bank</h3>
+                    </div>
+                    <p class="text-gray-400">
+                        Sistem bank sampah digital untuk masa depan yang lebih hijau dan berkelanjutan.
+                    </p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition"><i class="fab fa-facebook text-2xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition"><i class="fab fa-instagram text-2xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition"><i class="fab fa-twitter text-2xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition"><i class="fab fa-youtube text-2xl"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Menu</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition">Beranda</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-primary transition">Tentang Kami</a></li>
+                        <li><a href="jenis-sampah.html" class="text-gray-400 hover:text-primary transition">Jenis Sampah</a></li>
+                        <li><a href="jadwal.html" class="text-gray-400 hover:text-primary transition">Jadwal</a></li>
+                        <li><a href="edukasi.html" class="text-gray-400 hover:text-primary transition">Edukasi</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Services -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Layanan</h4>
+                    <ul class="space-y-2">
+                        <li><a href="register.html" class="text-gray-400 hover:text-primary transition">Daftar Nasabah</a></li>
+                        <li><a href="login.html" class="text-gray-400 hover:text-primary transition">Login</a></li>
+                        <li><a href="kontak.html" class="text-gray-400 hover:text-primary transition">Pengaduan</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition">Bantuan</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Kontak</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-map-marker-alt text-primary mr-2"></i> Jl. Lingkungan Hijau No. 123</li>
+                        <li><i class="fas fa-phone text-primary mr-2"></i> 0812-3456-7890</li>
+                        <li><i class="fas fa-envelope text-primary mr-2"></i> info@ecowastebank.com</li>
+                        <li>
+                            <a href="https://wa.me/6281234567890" class="inline-block bg-primary text-white px-4 py-2 rounded-lg hover:bg-green-700 transition mt-2">
+                                <i class="fab fa-whatsapp mr-2"></i> Chat WhatsApp
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 EcoWaste Bank. All rights reserved. Made with <i class="fas fa-heart text-red-500"></i> for Earth</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTop" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full shadow-lg hover:bg-green-700 transition transform hover:scale-110 hidden">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+    
+    <!-- Custom JavaScript -->
+    <script src="assets/js/main.js"></script>
+    
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true
+        });
+    </script>
+</body>
+</html>

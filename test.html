@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoWaste Bank - System Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+            <h1 class="text-3xl font-bold text-green-600 mb-4">
+                <i class="fas fa-vial mr-2"></i>EcoWaste Bank - System Test
+            </h1>
+            <p class="text-gray-600 mb-4">Test all critical features and API endpoints</p>
+            <button onclick="runAllTests()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition">
+                <i class="fas fa-play mr-2"></i>Run All Tests
+            </button>
+        </div>
+
+        <div id="testResults" class="space-y-4"></div>
+    </div>
+
+    <script>
+        const tests = [
+            {
+                name: 'Database Connection',
+                description: 'Check if database is accessible',
+                test: async () => {
+                    const response = await fetch('backend/config/database.php');
+                    return response.status !== 404;
+                }
+            },
+            {
+                name: 'Auth API - Login',
+                description: 'Test login with valid credentials',
+                test: async () => {
+                    const response = await fetch('backend/api/auth.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            action: 'login',
+                            email: 'nasabah1@email.com',
+                            password: 'password123'
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.success && data.token) {
+                        localStorage.setItem('test_token', data.token);
+                        localStorage.setItem('test_user', JSON.stringify(data.user));
+                        return true;
+                    }
+                    return false;
+                }
+            },
+            {
+                name: 'Dashboard API',
+                description: 'Load dashboard data with authentication',
+                test: async () => {
+                    const token = localStorage.getItem('test_token');
+                    if (!token) return false;
+                    
+                    const response = await fetch('backend/api/dashboard.php', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await response.json();
+                    return data.success && data.data;
+                }
+            },
+            {
+                name: 'Waste Types API',
+                description: 'Load waste types from database',
+                test: async () => {
+                    const response = await fetch('backend/api/waste-types.php');
+                    const data = await response.json();
+                    return data.success && data.data && data.data.length > 0;
+                }
+            },
+            {
+                name: 'Transactions API',
+                description: 'Load transactions with authentication',
+                test: async () => {
+                    const token = localStorage.getItem('test_token');
+                    if (!token) return false;
+                    
+                    const response = await fetch('backend/api/transactions.php', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await response.json();
+                    return data.success;
+                }
+            },
+            {
+                name: 'Users API',
+                description: 'Load users list (requires authentication)',
+                test: async () => {
+                    const token = localStorage.getItem('test_token');
+                    if (!token) return false;
+                    
+                    const response = await fetch('backend/api/users.php', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await response.json();
+                    return data.success;
+                }
+            },
+            {
+                name: 'Withdrawals API',
+                description: 'Load withdrawals data',
+                test: async () => {
+                    const token = localStorage.getItem('test_token');
+                    if (!token) return false;
+                    
+                    const response = await fetch('backend/api/withdrawals.php', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await response.json();
+                    return data.success;
+                }
+            },
+            {
+                name: 'Session Validation',
+                description: 'Verify authentication check',
+                test: async () => {
+                    const token = localStorage.getItem('test_token');
+                    if (!token) return false;
+                    
+                    const response = await fetch('backend/api/auth.php', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: JSON.stringify({ action: 'verify' })
+                    });
+                    const data = await response.json();
+                    return data.success;
+                }
+            }
+        ];
+
+        async function runAllTests() {
+            const resultsContainer = document.getElementById('testResults');
+            resultsContainer.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin text-4xl text-green-600"></i><p class="mt-4 text-gray-600">Running tests...</p></div>';
+            
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            const results = [];
+            for (const test of tests) {
+                try {
+                    const startTime = Date.now();
+                    const passed = await test.test();
+                    const duration = Date.now() - startTime;
+                    results.push({
+                        ...test,
+                        passed,
+                        duration,
+                        error: null
+                    });
+                } catch (error) {
+                    results.push({
+                        ...test,
+                        passed: false,
+                        duration: 0,
+                        error: error.message
+                    });
+                }
+            }
+            
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            const resultsContainer = document.getElementById('testResults');
+            const passed = results.filter(r => r.passed).length;
+            const total = results.length;
+            const percentage = Math.round((passed / total) * 100);
+            
+            let html = `
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-4">
+                    <h2 class="text-2xl font-bold mb-4">Test Results</h2>
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-4xl font-bold ${percentage === 100 ? 'text-green-600' : percentage >= 70 ? 'text-yellow-600' : 'text-red-600'}">
+                                ${percentage}%
+                            </span>
+                            <p class="text-gray-600">Success Rate</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold">${passed}/${total}</p>
+                            <p class="text-gray-600">Tests Passed</p>
+                        </div>
+                    </div>
+                    <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full ${percentage === 100 ? 'bg-green-600' : percentage >= 70 ? 'bg-yellow-600' : 'bg-red-600'} transition-all duration-500" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+            
+            results.forEach(result => {
+                html += `
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-4 border-l-4 ${result.passed ? 'border-green-500' : 'border-red-500'}">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center">
+                                <i class="fas ${result.passed ? 'fa-check-circle text-green-500' : 'fa-times-circle text-red-500'} text-2xl mr-3"></i>
+                                <div>
+                                    <h3 class="text-lg font-bold">${result.name}</h3>
+                                    <p class="text-gray-600 text-sm">${result.description}</p>
+                                </div>
+                            </div>
+                            <span class="text-sm text-gray-500">${result.duration}ms</span>
+                        </div>
+                        ${result.error ? `
+                            <div class="mt-2 p-3 bg-red-50 rounded text-red-700 text-sm">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>${result.error}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            if (percentage === 100) {
+                html += `
+                    <div class="bg-green-50 border border-green-500 rounded-lg p-6 text-center">
+                        <i class="fas fa-trophy text-5xl text-green-600 mb-4"></i>
+                        <h3 class="text-2xl font-bold text-green-800 mb-2">All Tests Passed!</h3>
+                        <p class="text-green-700">Your EcoWaste Bank system is working perfectly.</p>
+                        <div class="mt-4 space-x-4">
+                            <a href="login.html" class="inline-block bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Go to Login
+                            </a>
+                            <a href="index.html" class="inline-block bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition">
+                                <i class="fas fa-home mr-2"></i>Go to Home
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="bg-yellow-50 border border-yellow-500 rounded-lg p-6">
+                        <h3 class="text-xl font-bold text-yellow-800 mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Some Tests Failed
+                        </h3>
+                        <p class="text-yellow-700 mb-4">Please check the following:</p>
+                        <ul class="list-disc list-inside text-yellow-700 space-y-2">
+                            <li>Is XAMPP running? (Apache + MySQL)</li>
+                            <li>Is the database imported correctly?</li>
+                            <li>Are backend PHP files accessible?</li>
+                            <li>Check browser console for errors</li>
+                        </ul>
+                        <button onclick="runAllTests()" class="mt-4 bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition">
+                            <i class="fas fa-redo mr-2"></i>Run Tests Again
+                        </button>
+                    </div>
+                `;
+            }
+            
+            resultsContainer.innerHTML = html;
+        }
+
+        // Auto-run tests on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                runAllTests();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - EcoWaste Bank</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-recycle text-green-600 text-3xl"></i>
+                    <span class="text-2xl font-bold text-gray-800">EcoWaste Bank</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-green-600 transition">Beranda</a>
+                    <a href="dashboard-admin.html" class="text-green-600 font-semibold">Dashboard</a>
+                    <a href="profile.html" class="text-gray-600 hover:text-green-600 transition">Profil</a>
+                    <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Welcome Section -->
+        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-8 text-white mb-8 shadow-lg">
+            <h1 class="text-3xl font-bold mb-2">Dashboard Administrator</h1>
+            <p class="text-purple-100">Kelola sistem EcoWaste Bank</p>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Nasabah</p>
+                        <p class="text-3xl font-bold text-gray-800"><span id="totalCustomers">0</span></p>
+                        <p class="text-green-600 text-xs mt-1">Nasabah aktif</p>
+                    </div>
+                    <div class="bg-blue-100 p-4 rounded-full">
+                        <i class="fas fa-users text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Transaksi</p>
+                        <p class="text-3xl font-bold text-gray-800"><span id="totalTransactions">0</span></p>
+                        <p class="text-green-600 text-xs mt-1">transaksi</p>
+                    </div>
+                    <div class="bg-green-100 p-4 rounded-full">
+                        <i class="fas fa-exchange-alt text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Sampah Terkumpul</p>
+                        <p class="text-3xl font-bold text-gray-800"><span id="totalWaste">0</span> kg</p>
+                        <p class="text-green-600 text-xs mt-1">total</p>
+                    </div>
+                    <div class="bg-orange-100 p-4 rounded-full">
+                        <i class="fas fa-weight text-orange-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Nilai</p>
+                        <p class="text-3xl font-bold text-gray-800">Rp <span id="totalValue">0</span></p>
+                        <p class="text-green-600 text-xs mt-1">transaksi</p>
+                    </div>
+                    <div class="bg-purple-100 p-4 rounded-full">
+                        <i class="fas fa-coins text-purple-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Transactions Chart -->
+            <div class="bg-white rounded-xl p-6 shadow-md">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-bar text-green-600 mr-2"></i>Transaksi Bulanan
+                </h3>
+                <canvas id="transactionsChart"></canvas>
+            </div>
+
+            <!-- Waste Categories Chart -->
+            <div class="bg-white rounded-xl p-6 shadow-md" style="display: none;">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-pie text-blue-600 mr-2"></i>Kategori Sampah (Temporarily Disabled)
+                </h3>
+                <canvas id="wasteChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Management Tabs -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="flex -mb-px">
+                    <button onclick="switchTab('users', event)" class="tab-btn active flex-1 py-4 px-6 text-center font-semibold border-b-2 border-green-500 text-green-600 focus:outline-none">
+                        <i class="fas fa-users mr-2"></i>Manajemen Pengguna
+                    </button>
+                    <button onclick="switchTab('waste-types', event)" class="tab-btn flex-1 py-4 px-6 text-center font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fas fa-recycle mr-2"></i>Jenis Sampah
+                    </button>
+                    <button onclick="switchTab('transactions', event)" class="tab-btn flex-1 py-4 px-6 text-center font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fas fa-history mr-2"></i>Riwayat Transaksi
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users-tab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-gray-800">Daftar Pengguna</h3>
+                    <button onclick="openAddUserModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-plus mr-2"></i>Tambah Pengguna
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. Rekening</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                    <i class="fas fa-spinner fa-spin text-3xl mb-2"></i>
+                                    <p>Memuat data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Waste Types Tab -->
+            <div id="waste-types-tab" class="tab-content hidden p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-gray-800">Daftar Jenis Sampah</h3>
+                    <button onclick="openAddWasteTypeModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-plus mr-2"></i>Tambah Jenis Sampah
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Harga/kg</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wasteTypesTable" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                    <i class="fas fa-spinner fa-spin text-3xl mb-2"></i>
+                                    <p>Memuat data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transactions Tab -->
+            <div id="transactions-tab" class="tab-content hidden p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-bold text-gray-800">Riwayat Transaksi</h3>
+                    <div class="flex space-x-2">
+                        <input type="date" id="filterDate" class="px-4 py-2 border border-gray-300 rounded-lg">
+                        <button onclick="filterTransactions()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nasabah</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sampah</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Berat</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nilai</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Petugas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                                    <i class="fas fa-spinner fa-spin text-3xl mb-2"></i>
+                                    <p>Memuat data...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2026 EcoWaste Bank. Semua hak cipta dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Tambah Pengguna</h3>
+            <form id="addUserForm" onsubmit="submitAddUser(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Nama Lengkap</label>
+                    <input type="text" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                    <input type="password" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Role</label>
+                    <select name="role" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        <option value="nasabah">Nasabah</option>
+                        <option value="petugas">Petugas</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-save mr-2"></i>Simpan
+                    </button>
+                    <button type="button" onclick="closeModal('addUserModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Waste Type Modal -->
+    <div id="addWasteTypeModal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Tambah Jenis Sampah</h3>
+            <form id="addWasteTypeForm" onsubmit="submitAddWasteType(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Nama Jenis Sampah</label>
+                    <input type="text" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-semibold mb-2">Kategori</label>
+                    <select name="category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                        <option value="Plastik">Plastik</option>
+                        <option value="Kertas">Kertas</option>
+                        <option value="Logam">Logam</option>
+                        <option value="Kaca">Kaca</option>
+                        <option value="Elektronik">Elektronik</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-semibold mb-2">Harga per kg (Rp)</label>
+                    <input type="number" name="price" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-save mr-2"></i>Simpan
+                    </button>
+                    <button type="button" onclick="closeModal('addWasteTypeModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400 transition">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Prevent multiple simultaneous loads
+        let isLoadingDashboard = false;
+        let isLoadingUsers = false;
+        let isLoadingWasteTypes = false;
+        let isLoadingTransactions = false;
+        
+        // Store chart instances to prevent duplicates
+        let transactionsChartInstance = null;
+        let wasteChartInstance = null;
+
+        // Helper functions for authentication
+        function isAuthenticated() {
+            return localStorage.getItem('token') !== null && localStorage.getItem('user') !== null;
+        }
+
+        function getToken() {
+            return localStorage.getItem('token') || '';
+        }
+
+        function getUserRole() {
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                return user?.role || null;
+            } catch {
+                return null;
+            }
+        }
+
+        function getRoleBadgeClass(role) {
+            const badges = {
+                'admin': 'bg-purple-100 text-purple-800',
+                'petugas': 'bg-blue-100 text-blue-800',
+                'nasabah': 'bg-green-100 text-green-800'
+            };
+            return badges[role] || 'bg-gray-100 text-gray-800';
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-lg ${
+                type === 'success' ? 'bg-green-500' : 'bg-red-500'
+            } text-white`;
+            alertDiv.textContent = message;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Check authentication
+        if (!isAuthenticated() || getUserRole() !== 'admin') {
+            window.location.href = 'login.html';
+        }
+
+        // Load dashboard data
+        async function loadDashboard() {
+            if (isLoadingDashboard) return;
+            isLoadingDashboard = true;
+
+            try {
+                const response = await fetch('backend/api/dashboard.php', {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Dashboard API error:', errorText);
+                    throw new Error('Failed to load dashboard: ' + response.status);
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response:', text);
+                    throw new Error('Server returned non-JSON response');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    updateStatistics(data.data.statistics);
+                    if (data.data.charts) {
+                        initTransactionsChart(data.data.charts.monthly_transactions);
+                        // initWasteChart(data.data.charts.waste_categories); // Temporarily disabled
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Gagal memuat dashboard. Silakan cek console untuk detail.');
+            } finally {
+                isLoadingDashboard = false;
+            }
+
+            loadUsers();
+        }
+
+        function updateStatistics(stats) {
+            document.getElementById('totalCustomers').textContent = stats.total_customers || 0;
+            document.getElementById('totalTransactions').textContent = stats.total_transactions || 0;
+            document.getElementById('totalWaste').textContent = formatNumber(stats.total_waste || 0);
+            document.getElementById('totalValue').textContent = formatCurrency(stats.total_value || 0);
+        }
+
+        function initTransactionsChart(data) {
+            const ctx = document.getElementById('transactionsChart');
+            if (!ctx) return;
+            
+            // Destroy existing chart instance if it exists
+            if (transactionsChartInstance) {
+                transactionsChartInstance.destroy();
+            }
+
+            transactionsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data?.labels || ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+                    datasets: [{
+                        label: 'Jumlah Transaksi',
+                        data: data?.values || [0, 0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(34, 197, 94, 0.7)',
+                        borderColor: 'rgb(34, 197, 94)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        function initWasteChart(data) {
+            const ctx = document.getElementById('wasteChart');
+            if (!ctx) return;
+            
+            // Destroy existing chart instance if it exists
+            if (wasteChartInstance) {
+                wasteChartInstance.destroy();
+            }
+
+            wasteChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: data?.labels || ['Plastik', 'Kertas', 'Logam', 'Kaca'],
+                    datasets: [{
+                        data: data?.values || [30, 25, 20, 25],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 146, 60, 0.8)',
+                            'rgba(168, 85, 247, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+
+        function switchTab(tabName, event) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-green-500', 'text-green-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Find and update the clicked button
+            const clickedButton = event ? event.currentTarget : document.querySelector(`button[onclick*="'${tabName}'"]`);
+            if (clickedButton) {
+                clickedButton.classList.add('active', 'border-green-500', 'text-green-600');
+                clickedButton.classList.remove('border-transparent', 'text-gray-500');
+            }
+
+            // Update content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+
+            // Load data for the tab
+            if (tabName === 'users') loadUsers();
+            else if (tabName === 'waste-types') loadWasteTypes();
+            else if (tabName === 'transactions') loadTransactions();
+        }
+
+        async function loadUsers() {
+            if (isLoadingUsers) return;
+            isLoadingUsers = true;
+
+            try {
+                const response = await fetch('backend/api/users.php', {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Users API error:', errorText);
+                    throw new Error('Failed to load users: ' + response.status);
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response from users.php:', text);
+                    throw new Error('Server returned non-JSON response');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    displayUsers(data.data);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('usersTable').innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-red-500">Gagal memuat data. Cek console untuk detail.</td>
+                    </tr>
+                `;
+            } finally {
+                isLoadingUsers = false;
+            }
+        }
+
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersTable');
+            if (!users || users.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-900">${user.name}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${user.email}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${user.account_number || '-'}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${getRoleBadgeClass(user.role)}">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${user.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button onclick="editUser(${user.id})" class="text-blue-600 hover:text-blue-800 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadWasteTypes() {
+            if (isLoadingWasteTypes) return;
+            isLoadingWasteTypes = true;
+
+            try {
+                const response = await fetch('backend/api/waste-types.php', {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Waste Types API error:', errorText);
+                    throw new Error('Failed to load waste types: ' + response.status);
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response from waste-types.php:', text);
+                    throw new Error('Server returned non-JSON response');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    displayWasteTypes(data.data);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('wasteTypesTable').innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-red-500">Gagal memuat data. Cek console untuk detail.</td>
+                    </tr>
+                `;
+            } finally {
+                isLoadingWasteTypes = false;
+            }
+        }
+
+        function displayWasteTypes(types) {
+            const tbody = document.getElementById('wasteTypesTable');
+            if (!types || types.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = types.map(type => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-900">${type.name}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${type.category}</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-green-600">Rp ${formatCurrency(type.price)}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${type.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${type.status === 'active' ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        <button onclick="deleteWasteType(${type.waste_type_id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function loadTransactions() {
+            if (isLoadingTransactions) return;
+            isLoadingTransactions = true;
+
+            try {
+                const response = await fetch('backend/api/transactions.php?all=true', {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Transactions API error:', errorText);
+                    throw new Error('Failed to load transactions: ' + response.status);
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response from transactions.php:', text);
+                    throw new Error('Server returned non-JSON response');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    displayTransactions(data.data.transactions);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('transactionsTable').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-red-500">Gagal memuat data. Cek console untuk detail.</td>
+                    </tr>
+                `;
+            } finally {
+                isLoadingTransactions = false;
+            }
+        }
+
+        function displayTransactions(transactions) {
+            const tbody = document.getElementById('transactionsTable');
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">Belum ada data</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(t => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-900">${formatDate(t.transaction_date)}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${t.customer_name}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${t.transaction_type === 'deposit' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}">
+                            ${t.transaction_type === 'deposit' ? 'Setoran' : 'Penarikan'}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${t.waste_type_name || '-'}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${t.weight ? t.weight + ' kg' : '-'}</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-green-600">Rp ${formatCurrency(t.amount)}</td>
+                    <td class="px-6 py-4 text-sm text-gray-900">${t.officer_name || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddUserModal() {
+            const modal = document.getElementById('addUserModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('active');
+            modal.style.display = 'flex';
+            console.log('User modal opened');
+        }
+
+        function openAddWasteTypeModal() {
+            console.log('Opening Add Waste Type Modal...');
+            const modal = document.getElementById('addWasteTypeModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('active');
+                modal.style.display = 'flex';
+                console.log('Modal opened successfully');
+            } else {
+                console.error('Modal element not found!');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('active');
+            modal.style.display = 'none';
+        }
+
+        async function submitAddUser(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const userData = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('backend/api/users.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Pengguna berhasil ditambahkan!');
+                    closeModal('addUserModal');
+                    event.target.reset();
+                    loadUsers();
+                } else {
+                    showAlert('error', data.message || 'Gagal menambahkan pengguna');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan');
+            }
+        }
+
+        async function submitAddWasteType(event) {
+            event.preventDefault();
+            console.log('Submit Add Waste Type triggered');
+            
+            const formData = new FormData(event.target);
+            
+            // Map form fields to API expected fields
+            const wasteTypeData = {
+                waste_name: formData.get('name'),
+                category_name: formData.get('category'),
+                price_per_unit: parseFloat(formData.get('price')),
+                status: 'active'
+            };
+
+            console.log('Sending waste type data:', wasteTypeData);
+
+            try {
+                const response = await fetch('backend/api/waste-types.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify(wasteTypeData)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Waste Type API Error:', errorText);
+                    throw new Error('Failed to add waste type');
+                }
+
+                const data = await response.json();
+                console.log('API Response:', data);
+                
+                if (data.success) {
+                    showAlert('success', 'Jenis sampah berhasil ditambahkan!');
+                    closeModal('addWasteTypeModal');
+                    event.target.reset();
+                    loadWasteTypes();
+                } else {
+                    showAlert('error', data.message || 'Gagal menambahkan jenis sampah');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan saat menambahkan jenis sampah');
+            }
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Yakin ingin menghapus pengguna ini?')) return;
+
+            try {
+                const response = await fetch(`backend/api/users.php?id=${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Pengguna berhasil dihapus');
+                    loadUsers();
+                } else {
+                    showAlert('error', data.message || 'Gagal menghapus pengguna');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan');
+            }
+        }
+
+        async function deleteWasteType(id) {
+            if (!confirm('Yakin ingin menghapus jenis sampah ini?')) return;
+
+            try {
+                const response = await fetch(`backend/api/waste-types.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showAlert('success', 'Jenis sampah berhasil dihapus');
+                    loadWasteTypes();
+                } else {
+                    showAlert('error', data.message || 'Gagal menghapus jenis sampah');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Terjadi kesalahan');
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID').format(amount || 0);
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num || 0);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return new Intl.DateTimeFormat('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            }).format(date);
+        }
+
+        function filterTransactions() {
+            const filterDate = document.getElementById('filterDate').value;
+            if (!filterDate) {
+                showAlert('error', 'Silakan pilih tanggal terlebih dahulu');
+                return;
+            }
+            // Reload transactions with date filter
+            loadTransactionsWithFilter(filterDate);
+        }
+
+        async function loadTransactionsWithFilter(date) {
+            if (isLoadingTransactions) return;
+            isLoadingTransactions = true;
+
+            try {
+                const response = await fetch(`backend/api/transactions.php?all=true&date=${date}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Transactions API error:', errorText);
+                    throw new Error('Failed to load transactions');
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Non-JSON response:', text);
+                    throw new Error('Server returned non-JSON response');
+                }
+
+                const data = await response.json();
+                if (data.success) {
+                    displayTransactions(data.data.transactions);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Gagal memuat data transaksi');
+            } finally {
+                isLoadingTransactions = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>
