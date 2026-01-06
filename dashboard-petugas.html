@@ -233,14 +233,26 @@
 
         function logout() {
             if (confirm('Apakah Anda yakin ingin keluar?')) {
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-                window.location.href = 'login.html';
+                // Clear all storage
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Call logout API
+                fetch('backend/api/auth.php?action=logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                }).then(() => {
+                    window.location.href = 'login.html';
+                }).catch(() => {
+                    window.location.href = 'login.html';
+                });
             }
         }
 
         // Check authentication
         if (!isAuthenticated() || getUserRole() !== 'petugas') {
+            localStorage.clear();
+            sessionStorage.clear();
             window.location.href = 'login.html';
         }
 

@@ -708,10 +708,26 @@ function getUserRole() {
 
 function logout() {
     if (confirm('Apakah Anda yakin ingin keluar?')) {
+        // Clear localStorage
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         localStorage.removeItem('role');
-        window.location.href = 'login.html';
+        localStorage.clear();
+        
+        // Clear sessionStorage
+        sessionStorage.clear();
+        
+        // Call logout API to clear server session
+        fetch(API_URL + 'auth.php?action=logout', {
+            method: 'POST',
+            credentials: 'include'
+        }).then(() => {
+            // Redirect to login
+            window.location.href = 'login.html';
+        }).catch(() => {
+            // Even if API call fails, still redirect
+            window.location.href = 'login.html';
+        });
     }
 }
 

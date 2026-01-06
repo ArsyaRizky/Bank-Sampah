@@ -74,7 +74,7 @@ if ($method === 'GET') {
 
         // Filter based on role
         if ($user['role'] === 'nasabah') {
-            $whereClause = "WHERE w.nasabah_id = :user_id";
+            $whereClause = "WHERE w.user_id = :user_id";
             $params[':user_id'] = $userId;
         }
 
@@ -92,18 +92,19 @@ if ($method === 'GET') {
         $query = "
             SELECT 
                 w.withdrawal_id as id,
+                w.withdrawal_code,
                 w.amount,
                 w.withdrawal_method,
-                w.account_info,
+                w.e_wallet_number,
                 w.status,
                 w.notes,
                 w.request_date,
-                w.processed_date,
+                w.approval_date,
                 u.full_name as customer_name,
                 p.full_name as processor_name
             FROM withdrawals w
-            JOIN users u ON w.nasabah_id = u.user_id
-            LEFT JOIN users p ON w.processed_by = p.user_id
+            JOIN users u ON w.user_id = u.user_id
+            LEFT JOIN users p ON w.approved_by = p.user_id
             $whereClause
             ORDER BY w.request_date DESC
         ";
@@ -132,13 +133,33 @@ if ($method === 'POST') {
         }
 
         $amount = (float)$input['amount'];
-        $method = sanitizeInput($input['withdrawal_method']);
+        $methodInput = sanitizeInput($input['withdrawal_method']);
         $accountInfo = isset($input['account_info']) ? sanitizeInput($input['account_info']) : null;
         $notes = isset($input['notes']) ? sanitizeInput($input['notes']) : null;
+
+        // Map method names to database ENUM values
+        $methodMap = [
+            'Bank Transfer' => 'e-wallet',
+            'Transfer Bank' => 'e-wallet',
+            'E-Wallet' => 'e-wallet',
+            'E-Wallet (GoPay/OVO/Dana)' => 'e-wallet',
+            'Cash' => 'cash',
+            'Tunai' => 'cash',
+            'Tunai (Ambil di kantor)' => 'cash',
+            'Goods' => 'goods',
+            'Barang' => 'goods'
+        ];
+
+        $method = isset($methodMap[$methodInput]) ? $methodMap[$methodInput] : strtolower($methodInput);
 
         // Check if amount is valid
         if ($amount <= 0) {
             jsonResponse(false, 'Invalid amount', null, 400);
+        }
+
+        // Minimum withdrawal amount
+        if ($amount < 10000) {
+            jsonResponse(false, 'Minimum withdrawal amount is Rp 10,000', null, 400);
         }
 
         // Check customer balance
@@ -148,6 +169,10 @@ if ($method === 'POST') {
         $balanceStmt->execute();
         $customer = $balanceStmt->fetch(PDO::FETCH_ASSOC);
 
+        if (!$customer) {
+            jsonResponse(false, 'User not found', null, 404);
+        }
+
         if ($customer['balance'] < $amount) {
             jsonResponse(false, 'Insufficient balance', null, 400);
         }
@@ -155,14 +180,18 @@ if ($method === 'POST') {
         // Start transaction
         $db->beginTransaction();
 
-        // Insert withdrawal request
+        // Generate withdrawal code
+        $withdrawalCode = 'WD' . date('Ymd') . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+
+        // Insert withdrawal request (using user_id, not nasabah_id)
         $query = "
-            INSERT INTO withdrawals (nasabah_id, amount, withdrawal_method, account_info, status, notes, request_date)
-            VALUES (:nasabah_id, :amount, :method, :account_info, 'pending', :notes, NOW())
+            INSERT INTO withdrawals (withdrawal_code, user_id, amount, withdrawal_method, e_wallet_number, status, notes, request_date)
+            VALUES (:withdrawal_code, :user_id, :amount, :method, :account_info, 'pending', :notes, NOW())
         ";
 
         $stmt = $db->prepare($query);
-        $stmt->bindParam(':nasabah_id', $userId);
+        $stmt->bindParam(':withdrawal_code', $withdrawalCode);
+        $stmt->bindParam(':user_id', $userId);
         $stmt->bindParam(':amount', $amount);
         $stmt->bindParam(':method', $method);
         $stmt->bindParam(':account_info', $accountInfo);
@@ -171,22 +200,15 @@ if ($method === 'POST') {
 
         $withdrawalId = $db->lastInsertId();
 
-        // Create transaction record
-        $transactionQuery = "
-            INSERT INTO transactions (nasabah_id, transaction_type, total_amount, transaction_date, notes, status)
-            VALUES (:nasabah_id, 'withdrawal', :total_amount, NOW(), :notes, 'pending')
-        ";
-        $transactionStmt = $db->prepare($transactionQuery);
-        $transactionStmt->bindParam(':nasabah_id', $userId);
-        $transactionStmt->bindParam(':total_amount', $amount);
-        $withdrawalNote = "Penarikan - " . $method;
-        $transactionStmt->bindParam(':notes', $withdrawalNote);
-        $transactionStmt->execute();
+        // Note: Transaction record will be created when withdrawal is approved/processed
 
         $db->commit();
 
         jsonResponse(true, 'Withdrawal request created successfully', [
-            'withdrawal_id' => $withdrawalId
+            'withdrawal_id' => $withdrawalId,
+            'withdrawal_code' => $withdrawalCode,
+            'amount' => $amount,
+            'status' => 'pending'
         ], 201);
 
     } catch (Exception $e) {
@@ -225,7 +247,7 @@ if ($method === 'PUT') {
         }
 
         // Get withdrawal info
-        $withdrawalQuery = "SELECT nasabah_id, amount, status as current_status FROM withdrawals WHERE withdrawal_id = :id";
+        $withdrawalQuery = "SELECT user_id, amount, status as current_status FROM withdrawals WHERE withdrawal_id = :id";
         $withdrawalStmt = $db->prepare($withdrawalQuery);
         $withdrawalStmt->bindParam(':id', $withdrawalId);
         $withdrawalStmt->execute();
@@ -245,39 +267,26 @@ if ($method === 'PUT') {
         // Update withdrawal status
         $updateQuery = "
             UPDATE withdrawals 
-            SET status = :status, processed_by = :processor, processed_date = NOW()
+            SET status = :status, 
+                approved_by = :processor, 
+                approval_date = NOW(),
+                rejection_reason = :rejection_reason
             WHERE withdrawal_id = :id
         ";
         $updateStmt = $db->prepare($updateQuery);
         $updateStmt->bindParam(':status', $status);
         $updateStmt->bindParam(':processor', $userId);
+        $rejectionReason = isset($input['rejection_reason']) ? sanitizeInput($input['rejection_reason']) : null;
+        $updateStmt->bindParam(':rejection_reason', $rejectionReason);
         $updateStmt->bindParam(':id', $withdrawalId);
         $updateStmt->execute();
 
-        // Update transaction status
-        $transactionUpdateQuery = "
-            UPDATE transactions 
-            SET status = :status
-            WHERE nasabah_id = :nasabah_id 
-            AND transaction_type = 'withdrawal' 
-            AND total_amount = :amount 
-            AND status = 'pending'
-            ORDER BY transaction_date DESC 
-            LIMIT 1
-        ";
-        $transactionUpdateStmt = $db->prepare($transactionUpdateQuery);
-        $transStatus = $status === 'approved' || $status === 'completed' ? 'completed' : 'cancelled';
-        $transactionUpdateStmt->bindParam(':status', $transStatus);
-        $transactionUpdateStmt->bindParam(':nasabah_id', $withdrawal['nasabah_id']);
-        $transactionUpdateStmt->bindParam(':amount', $withdrawal['amount']);
-        $transactionUpdateStmt->execute();
-
         // Update customer balance if approved or completed
         if ($status === 'approved' || $status === 'completed') {
-            $balanceQuery = "UPDATE users SET balance = balance - :amount WHERE user_id = :nasabah_id";
+            $balanceQuery = "UPDATE users SET balance = balance - :amount WHERE user_id = :user_id";
             $balanceStmt = $db->prepare($balanceQuery);
             $balanceStmt->bindParam(':amount', $withdrawal['amount']);
-            $balanceStmt->bindParam(':nasabah_id', $withdrawal['nasabah_id']);
+            $balanceStmt->bindParam(':user_id', $withdrawal['user_id']);
             $balanceStmt->execute();
         }
 
@@ -303,7 +312,7 @@ if ($method === 'DELETE') {
         }
 
         // Get withdrawal info
-        $withdrawalQuery = "SELECT nasabah_id, status FROM withdrawals WHERE withdrawal_id = :id";
+        $withdrawalQuery = "SELECT user_id, status FROM withdrawals WHERE withdrawal_id = :id";
         $withdrawalStmt = $db->prepare($withdrawalQuery);
         $withdrawalStmt->bindParam(':id', $withdrawalId);
         $withdrawalStmt->execute();
@@ -313,7 +322,7 @@ if ($method === 'DELETE') {
             jsonResponse(false, 'Withdrawal not found', null, 404);
         }
 
-        if ($withdrawal['nasabah_id'] != $userId) {
+        if ($withdrawal['user_id'] != $userId) {
             jsonResponse(false, 'Unauthorized', null, 403);
         }
 
