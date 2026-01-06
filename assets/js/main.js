@@ -360,16 +360,29 @@ async function apiCall(endpoint, method = 'GET', data = null) {
         
         const response = await fetch(API_URL + endpoint, options);
         
-        // Check if response is OK
-        if (!response.ok) {
-            console.error('API response not OK:', response.status, response.statusText);
-            const text = await response.text();
-            console.error('Response body:', text);
-            throw new Error(`HTTP error! status: ${response.status}`);
+        // Parse response body
+        const text = await response.text();
+        let result;
+        try {
+            result = JSON.parse(text);
+        } catch (e) {
+            console.error('Failed to parse JSON:', text);
+            // Return error object instead of throwing
+            return { 
+                success: false, 
+                error: 'Invalid response from server',
+                _parseError: true 
+            };
         }
         
-        const result = await response.json();
-        console.log('API call success:', endpoint, result);
+        // Always return the result object, let calling code decide how to handle it
+        // Don't throw errors for HTTP error status codes
+        if (!response.ok) {
+            console.warn('API response not OK:', response.status, response.statusText);
+            console.warn('Response body:', result);
+        }
+        
+        console.log('API call complete:', endpoint, result);
         return result;
     } catch (error) {
         console.error('API call failed:', error);
@@ -447,11 +460,12 @@ async function handleRegister(event) {
                 window.location.href = 'login.html';
             }, 2000);
         } else {
-            showAlert('danger', response.error || 'Registrasi gagal');
+            showAlert('danger', response.error || response.message || 'Registrasi gagal');
         }
     } catch (error) {
         hideLoading();
-        showAlert('danger', 'Terjadi kesalahan saat registrasi');
+        console.error('Registration error:', error);
+        showAlert('danger', error.message || 'Terjadi kesalahan saat registrasi');
     }
 }
 
